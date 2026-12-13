@@ -1,15 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-
-    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-
-    <application
-        android:label="Extra Dim"
-        android:icon="@android:drawable/ic_menu_day"
-        android:theme="@android:style/Theme.DeviceDefault.Light.NoActionBar">
-
+    <application android:label="Extra Dim">
         <activity
             android:name=".MainActivity"
             android:exported="true">
@@ -18,9 +9,5 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-
-        <service
-            android:name=".DimService"
-            android:exported="false" />
     </application>
 </manifest>
