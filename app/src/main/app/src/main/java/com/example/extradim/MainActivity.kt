@@ -7,6 +7,7 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
 import android.content.Intent
+import android.content.SharedPreferences
 import android.graphics.Color
 import android.graphics.PixelFormat
 import android.net.Uri
@@ -14,10 +15,12 @@ import android.os.Build
 import android.os.Bundle
 import android.os.IBinder
 import android.provider.Settings
+import android.util.Log
 import android.view.View
 import android.view.WindowManager
 import android.widget.Button
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.SeekBar
 import android.widget.TextView
 
@@ -31,6 +34,46 @@ class MainActivity : Activity() {
         super.onCreate(savedInstanceState)
         val prefs = getSharedPreferences("dim", MODE_PRIVATE)
 
+        Thread.setDefaultUncaughtExceptionHandler { _, e ->
+            prefs.edit().putString("crash", Log.getStackTraceString(e)).commit()
+            android.os.Process.killProcess(android.os.Process.myPid())
+            System.exit(1)
+        }
+
+        val saved = prefs.getString("crash", null)
+        if (saved != null) {
+            showError(saved)
+            return
+        }
+        try {
+            setup(prefs)
+        } catch (e: Throwable) {
+            showError(Log.getStackTraceString(e))
+        }
+    }
+
+    private fun showError(text: String) {
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(32, 96, 32, 32)
+        }
+        val clear = Button(this).apply {
+            this.text = "Clear error"
+            setOnClickListener {
+                getSharedPreferences("dim", MODE_PRIVATE).edit().remove("crash").apply()
+                finish()
+            }
+        }
+        val tv = TextView(this).apply {
+            this.text = text
+            textSize = 11f
+        }
+        root.addView(clear)
+        root.addView(ScrollView(this).apply { addView(tv) })
+        setContentView(root)
+    }
+
+    private fun setup(prefs: SharedPreferences) {
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(64, 160, 64, 64)
@@ -92,7 +135,7 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
-        refresh()
+        if (::button.isInitialized) refresh()
     }
 
     private fun refresh() {
