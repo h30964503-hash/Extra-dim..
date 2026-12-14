@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <application android:label="Extra Dim">
+    <application android:label="Dim Test 3">
         <activity
             android:name=".MainActivity"
             android:exported="true">
